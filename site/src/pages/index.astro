@@ -75,9 +75,25 @@ const emptyBlocks = 20 - filledBlocks;
   updateList();
   if (showMore && progress && progressBar) {
     const solved = Number(progress.dataset.solved) + Number(progressBar.dataset.extraSolved);
-    const total = Number(progress.dataset.total) + Number(progressBar.dataset.extraTotal);
-    const filled = Math.round((solved / total) * 20);
-    progress.textContent = `Python Solutions — ${solved} / ${total} completed`;
-    progressBar.textContent = `${'█'.repeat(filled)}${'░'.repeat(20 - filled)} ${solved}/${total}`;
+    progress.textContent = `Python Solutions — ${solved} / … completed`;
+    progressBar.textContent = `${solved} / …`;
+
+    const query = new URLSearchParams({ query: '{ allQuestionsCount { difficulty count } }' });
+    fetch(`https://proxy.cors.dev/https://leetcode.com/graphql?${query}`)
+      .then(response => {
+        if (!response.ok) throw new Error('Unable to load LeetCode total');
+        return response.json();
+      })
+      .then(data => {
+        const total = data.data?.allQuestionsCount?.find((item: { difficulty: string }) => item.difficulty === 'All')?.count;
+        if (!Number.isInteger(total) || total <= 0) throw new Error('Invalid LeetCode total');
+        const filled = Math.min(20, Math.round((solved / total) * 20));
+        progress.textContent = `Python Solutions — ${solved} / ${total} completed`;
+        progressBar.textContent = `${'█'.repeat(filled)}${'░'.repeat(20 - filled)} ${solved}/${total}`;
+      })
+      .catch(() => {
+        progress.textContent = `Python Solutions — ${solved} / total unavailable`;
+        progressBar.textContent = `${solved} / ?`;
+      });
   }
 </script>
