@@ -1,15 +1,14 @@
-a: int
-b: int
-a, b = 3, 5
-mask: int = 0xFFFFFFFF
-while (b & mask) != 0:
-    tmp: int = (a & b) << 1
-    a = a ^ b
-    b = tmp
-if a > 0x7FFFFFFF:
-    a = ~(a ^ mask)
-print(a)
-# <fixed>
-# With negative numbers this entered an infinite loop because Python has arbitrary-precision
-# integers and negative bits grow without bound. A 32-bit mask (0xFFFFFFFF) was added
-# to simulate 32-bit integer overflow.
+def get_sum(a, b):
+    mask = 0xFFFFFFFF
+    # Limitamos ambos valores a 32 bits para manejar negativos en Python.
+    a, b = a & mask, b & mask
+    while b:
+        acarreo = ((a & b) << 1) & mask
+        a = (a ^ b) & mask
+        b = acarreo
+    return a if a <= 0x7FFFFFFF else ~(a ^ mask)
+
+
+if __name__ == "__main__":
+    print(get_sum(3, 5))  # 8
+    print(get_sum(-1, 1))  # 0
