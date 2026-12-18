@@ -17,12 +17,18 @@ const emptyBlocks = 20 - filledBlocks;
     <h1>~/leetcode75</h1>
     <p class="progress">Python Solutions — {solved} / {total} completed</p>
 
+    <div class="search">
+      <label for="problem-search">Search problems</label>
+      <input id="problem-search" type="search" placeholder="Name or number" autocomplete="off" />
+    </div>
+    <p class="search-empty" hidden role="status">No problems found.</p>
+
     {categories.map(category => (
       <section class="category">
         <h2>{category.name}</h2>
         <ul>
           {category.problems.map(problem => (
-            <li>
+            <li data-title={problem.title.toLowerCase()} data-number={problem.number}>
               <span class="prompt">&gt;</span>
               <span class="problem-number">{problem.number}</span>
               <a href={`${base}/${problem.slug}/`}>{problem.title}</a>
@@ -38,3 +44,27 @@ const emptyBlocks = 20 - filledBlocks;
     </div>
   </div>
 </Base>
+
+<script>
+  const search = document.querySelector<HTMLInputElement>('#problem-search');
+  const categories = document.querySelectorAll<HTMLElement>('.category');
+  const emptyMessage = document.querySelector<HTMLElement>('.search-empty');
+
+  search?.addEventListener('input', () => {
+    const query = search.value.trim().toLowerCase();
+    let totalVisible = 0;
+    categories.forEach(category => {
+      let visible = 0;
+      category.querySelectorAll<HTMLElement>('li[data-title]').forEach(problem => {
+        const number = problem.dataset.number ?? '';
+        const matches = !query || (problem.dataset.title ?? '').includes(query) ||
+          number.includes(query) || (/^\d+$/.test(query) && Number(number) === Number(query));
+        problem.hidden = !matches;
+        if (matches) visible++;
+      });
+      category.hidden = visible === 0;
+      totalVisible += visible;
+    });
+    if (emptyMessage) emptyMessage.hidden = totalVisible > 0;
+  });
+</script>
