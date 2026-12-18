@@ -1,4 +1,4 @@
-# 42. Remove Nth Node From End of List / Eliminar el Nodo N-esimo desde el Final de la Lista
+# 43. Remove Nth Node From End of List / Eliminar el Nodo N-esimo desde el Final de la Lista
 
 ## English
 
