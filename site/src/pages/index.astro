@@ -4,8 +4,9 @@ import { getCategories, getAllProblems } from '../data/problems';
 
 const categories = getCategories();
 const allProblems = getAllProblems();
-const solved = allProblems.filter(p => p.solutionCode !== null).length;
-const total = allProblems.length;
+const originalProblems = allProblems.filter(p => p.category !== 'Vamos por más');
+const solved = originalProblems.filter(p => p.solutionCode !== null).length;
+const total = originalProblems.length;
 const base = import.meta.env.BASE_URL;
 
 const filledBlocks = Math.round((solved / total) * 20);
@@ -15,7 +16,7 @@ const emptyBlocks = 20 - filledBlocks;
 <Base title="LeetCode 75 — Python Solutions" scrollable>
   <div class="index-container">
     <h1>~/leetcode75</h1>
-    <p class="progress">Python Solutions — {solved} / {total} completed</p>
+    <p class="progress" data-solved={solved} data-total={total}>Python Solutions — {solved} / {total} completed</p>
 
     <div class="search">
       <label for="problem-search">Search problems</label>
@@ -24,7 +25,7 @@ const emptyBlocks = 20 - filledBlocks;
     <p class="search-empty" hidden role="status">No problems found.</p>
 
     {categories.map(category => (
-      <section class="category">
+      <section class="category" data-extra={category.name === 'Vamos por más' ? 'true' : 'false'} hidden={category.name === 'Vamos por más'}>
         <h2>{category.name}</h2>
         <ul>
           {category.problems.map(problem => (
@@ -39,7 +40,7 @@ const emptyBlocks = 20 - filledBlocks;
       </section>
     ))}
 
-    <div class="progress-bar">
+    <div class="progress-bar" data-extra-solved={allProblems.filter(p => p.category === 'Vamos por más' && p.solutionCode !== null).length} data-extra-total={allProblems.length - total}>
       <span class="filled">{'█'.repeat(filledBlocks)}</span>{'░'.repeat(emptyBlocks)} {solved}/{total}
     </div>
   </div>
@@ -49,16 +50,19 @@ const emptyBlocks = 20 - filledBlocks;
   const search = document.querySelector<HTMLInputElement>('#problem-search');
   const categories = document.querySelectorAll<HTMLElement>('.category');
   const emptyMessage = document.querySelector<HTMLElement>('.search-empty');
+  const showMore = new URLSearchParams(window.location.search).get('view') === 'more';
+  const progress = document.querySelector<HTMLElement>('.progress');
+  const progressBar = document.querySelector<HTMLElement>('.progress-bar');
 
-  search?.addEventListener('input', () => {
-    const query = search.value.trim().toLowerCase();
+  function updateList() {
+    const query = search?.value.trim().toLowerCase() ?? '';
     let totalVisible = 0;
     categories.forEach(category => {
       let visible = 0;
       category.querySelectorAll<HTMLElement>('li[data-title]').forEach(problem => {
         const number = problem.dataset.number ?? '';
-        const matches = !query || (problem.dataset.title ?? '').includes(query) ||
-          number.includes(query) || (/^\d+$/.test(query) && Number(number) === Number(query));
+        const matches = (showMore || category.dataset.extra !== 'true') && (!query || (problem.dataset.title ?? '').includes(query) ||
+          number.includes(query) || (/^\d+$/.test(query) && Number(number) === Number(query)));
         problem.hidden = !matches;
         if (matches) visible++;
       });
@@ -66,5 +70,14 @@ const emptyBlocks = 20 - filledBlocks;
       totalVisible += visible;
     });
     if (emptyMessage) emptyMessage.hidden = totalVisible > 0;
-  });
+  }
+  search?.addEventListener('input', updateList);
+  updateList();
+  if (showMore && progress && progressBar) {
+    const solved = Number(progress.dataset.solved) + Number(progressBar.dataset.extraSolved);
+    const total = Number(progress.dataset.total) + Number(progressBar.dataset.extraTotal);
+    const filled = Math.round((solved / total) * 20);
+    progress.textContent = `Python Solutions — ${solved} / ${total} completed`;
+    progressBar.textContent = `${'█'.repeat(filled)}${'░'.repeat(20 - filled)} ${solved}/${total}`;
+  }
 </script>

@@ -112,6 +112,13 @@ a:hover {
 }
 
 /* Header actions */
+.catalog-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
 .header-actions {
   display: flex;
   align-items: center;

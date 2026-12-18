@@ -171,12 +171,14 @@ An additional BFS version of Number of Islands is in [29-number-of-islands-grafo
 |---|---------|----------|
 | 73 | Find Median from Data Stream | [find_median_from_data_stream.py](73-find-median-from-data-stream/) |
 
-## Additional problems
+### Vamos por más
 
 These use LeetCode problem IDs and are outside the collection's 01–75 numbering:
 
-- 283 Move Zeroes: [move_zeroes.py](283-move-zeroes/move_zeroes.py)
-- 704 Binary Search: [binary_search.py](704-binary-search/binary_search.py)
+| # | Problem | Solution |
+|---|---------|----------|
+| 283 | Move Zeroes | [move_zeroes.py](283-move-zeroes/) |
+| 704 | Binary Search | [binary_search.py](704-binary-search/) |
 
 ## How to Run
 
