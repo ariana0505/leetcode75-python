@@ -29,10 +29,10 @@ const emptyBlocks = 20 - filledBlocks;
         <h2 data-en={categoryLabel(category.name, 'en')} data-es={categoryLabel(category.name, 'es')}>{categoryLabel(category.name, 'en')}</h2>
         <ul>
           {category.problems.map(problem => (
-            <li data-title={`${problem.title} ${problem.titleEs}`.toLowerCase()} data-number={problem.number}>
+            <li data-title={`${problem.title} ${problem.titleEs}`.toLowerCase()} data-number={problem.number} data-leetcode-number={problem.leetcodeNumber ?? problem.number}>
               <span class="prompt">&gt;</span>
               <span class="problem-number">{problem.number}</span>
-              <a href={`${base}/${problem.slug}/`} data-en={problem.title} data-es={problem.titleEs}>{problem.title}</a>
+              <a href={`${base}/${problem.slug}/`} data-en={problem.title} data-es={problem.titleEs} data-more-en={problem.title.replace(/\s*\(LeetCode\s+\d+\)\s*$/i, '')} data-more-es={problem.titleEs.replace(/\s*\(LeetCode\s+\d+\)\s*$/i, '')}>{problem.title}</a>
               {!problem.solutionCode && <span class="wip"> (wip)</span>}
             </li>
           ))}
@@ -54,14 +54,24 @@ const emptyBlocks = 20 - filledBlocks;
   const progress = document.querySelector<HTMLElement>('.progress');
   const progressBar = document.querySelector<HTMLElement>('.progress-bar');
 
+  if (showMore) {
+    document.querySelectorAll<HTMLElement>('.category li a').forEach(link => {
+      link.dataset.en = link.dataset.moreEn;
+      link.dataset.es = link.dataset.moreEs;
+      link.textContent = document.documentElement.lang === 'es' ? link.dataset.es ?? '' : link.dataset.en ?? '';
+    });
+  }
+
   function updateList() {
     const query = search?.value.trim().toLowerCase() ?? '';
     let totalVisible = 0;
     categories.forEach(category => {
       let visible = 0;
       category.querySelectorAll<HTMLElement>('li[data-title]').forEach(problem => {
-        const number = problem.dataset.number ?? '';
-        const matches = (showMore || category.dataset.extra !== 'true') && (!query || (problem.dataset.title ?? '').includes(query) ||
+        const number = (showMore ? problem.dataset.leetcodeNumber : problem.dataset.number) ?? '';
+        const numberLabel = problem.querySelector<HTMLElement>('.problem-number');
+        if (numberLabel) numberLabel.textContent = number;
+        const matches = (showMore === (category.dataset.extra === 'true')) && (!query || (problem.dataset.title ?? '').includes(query) ||
           number.includes(query) || (/^\d+$/.test(query) && Number(number) === Number(query)));
         problem.hidden = !matches;
         if (matches) visible++;

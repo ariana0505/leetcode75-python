@@ -3,6 +3,7 @@ import path from 'node:path';
 
 export interface Problem {
   number: string;
+  leetcodeNumber: string | null;
   title: string;
   titleEs: string;
   slug: string;
@@ -129,6 +130,7 @@ function parseReadme(): Category[] {
 
       problems.push({
         number: number.padStart(2, '0'),
+        leetcodeNumber: title.match(/\(LeetCode\s+(\d+)\)/i)?.[1] ?? null,
         title: title.trim(),
         titleEs,
         slug,
