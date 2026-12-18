@@ -2,7 +2,7 @@
 import { Code } from 'astro:components';
 import { marked } from 'marked';
 import Base from '../layouts/Base.astro';
-import { getAllProblems } from '../data/problems';
+import { getAllProblems, categoryLabel } from '../data/problems';
 import type { Problem } from '../data/problems';
 
 export function getStaticPaths() {
@@ -31,8 +31,8 @@ const statementEsHtml = problem.statementEs
 
 <Base title={`${problem.number}. ${problem.title}`}>
   <div class="problem-header">
-    <span class="category-badge">{problem.category}</span>
-    <h1>{problem.number}. {problem.title}</h1>
+    <span class="category-badge" data-en={categoryLabel(problem.category, 'en')} data-es={categoryLabel(problem.category, 'es')}>{categoryLabel(problem.category, 'en')}</span>
+    <h1 data-en={`${problem.number}. ${problem.title}`} data-es={`${problem.number}. ${problem.titleEs}`}>{problem.number}. {problem.title}</h1>
   </div>
 
   <div class="problem-content">
@@ -48,7 +48,7 @@ const statementEsHtml = problem.statementEs
         </div>
       ) : null}
       {!statementEnHtml && !statementEsHtml && (
-        <p class="placeholder">// statement coming soon</p>
+        <p class="placeholder" data-en="// statement coming soon" data-es="// enunciado próximamente">// statement coming soon</p>
       )}
     </div>
 
@@ -77,7 +77,7 @@ const statementEsHtml = problem.statementEs
             </div>
             <span class="terminal-title">solution.py</span>
           </div>
-          <p class="placeholder">// solution coming soon</p>
+          <p class="placeholder" data-en="// solution coming soon" data-es="// solución próximamente">// solution coming soon</p>
         </>
       )}
     </div>
@@ -85,12 +85,12 @@ const statementEsHtml = problem.statementEs
 
   <nav class="problem-nav" data-prev={problem.prevSlug ? `${base}/${problem.prevSlug}/` : ''} data-next={problem.nextSlug ? `${base}/${problem.nextSlug}/` : ''} data-index={base}>
     {problem.prevSlug ? (
-      <a href={`${base}/${problem.prevSlug}/`}>&larr; prev</a>
+      <a href={`${base}/${problem.prevSlug}/`} data-en="← prev" data-es="← anterior">&larr; prev</a>
     ) : (
       <span class="nav-spacer" />
     )}
     {problem.nextSlug ? (
-      <a href={`${base}/${problem.nextSlug}/`}>next &rarr;</a>
+      <a href={`${base}/${problem.nextSlug}/`} data-en="next →" data-es="siguiente →">next &rarr;</a>
     ) : (
       <span class="nav-spacer" />
     )}
@@ -98,11 +98,11 @@ const statementEsHtml = problem.statementEs
 
   <div class="kbd-help" id="kbd-help">
     <div class="kbd-help-inner">
-      <div class="kbd-help-title">Keyboard shortcuts</div>
-      <div class="kbd-row"><kbd>&larr;</kbd> <kbd>h</kbd> <span>Previous problem</span></div>
-      <div class="kbd-row"><kbd>&rarr;</kbd> <kbd>l</kbd> <span>Next problem</span></div>
-      <div class="kbd-row"><kbd>Esc</kbd> <span>Back to index</span></div>
-      <div class="kbd-row"><kbd>?</kbd> <span>Toggle this help</span></div>
+      <div class="kbd-help-title" data-en="Keyboard shortcuts" data-es="Atajos de teclado">Keyboard shortcuts</div>
+      <div class="kbd-row"><kbd>&larr;</kbd> <kbd>h</kbd> <span data-en="Previous problem" data-es="Problema anterior">Previous problem</span></div>
+      <div class="kbd-row"><kbd>&rarr;</kbd> <kbd>l</kbd> <span data-en="Next problem" data-es="Problema siguiente">Next problem</span></div>
+      <div class="kbd-row"><kbd>Esc</kbd> <span data-en="Back to index" data-es="Volver al índice">Back to index</span></div>
+      <div class="kbd-row"><kbd>?</kbd> <span data-en="Toggle this help" data-es="Mostrar u ocultar esta ayuda">Toggle this help</span></div>
     </div>
   </div>
 

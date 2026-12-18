@@ -4,6 +4,7 @@ import path from 'node:path';
 export interface Problem {
   number: string;
   title: string;
+  titleEs: string;
   slug: string;
   dirName: string;
   category: string;
@@ -18,6 +19,22 @@ export interface Problem {
 export interface Category {
   name: string;
   problems: Problem[];
+}
+
+const categoryTranslations: Record<string, string> = {
+  'Array & Hashing': 'Arreglos y tablas hash', 'Two Pointers': 'Dos punteros',
+  'Sliding Window': 'Ventana deslizante', 'Strings': 'Cadenas',
+  'Binary Search': 'Búsqueda binaria', 'Linked List': 'Listas enlazadas',
+  'Stack': 'Pilas', 'Trees': 'Árboles', 'Tries': 'Árboles de prefijos',
+  'Backtracking': 'Vuelta atrás', 'Dynamic Programming': 'Programación dinámica',
+  'Bit Manipulation': 'Manipulación de bits', 'Intervals': 'Intervalos',
+  'Graphs': 'Grafos', 'Matrices': 'Matrices', 'Heaps': 'Montículos',
+  'Vamos por más': 'Vamos por más',
+};
+
+export function categoryLabel(name: string, lang: 'en' | 'es'): string {
+  if (lang === 'en') return name === 'Vamos por más' ? 'More problems' : name;
+  return categoryTranslations[name] ?? name;
 }
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..', '..');
@@ -98,8 +115,11 @@ function parseReadme(): Category[] {
       const statementPath = path.join(ROOT, dirName, 'statement.md');
       let statementEn: string | null = null;
       let statementEs: string | null = null;
+      let titleEs = title.trim();
       if (fs.existsSync(statementPath)) {
         const mdContent = fs.readFileSync(statementPath, 'utf-8');
+        const spanishTitle = mdContent.match(/^#\s+[^\n]*?\s+\/\s+(.+)$/m);
+        if (spanishTitle) titleEs = spanishTitle[1].trim();
         statementEn = extractEnglishStatement(mdContent);
         statementEs = extractSpanishStatement(mdContent);
       }
@@ -110,6 +130,7 @@ function parseReadme(): Category[] {
       problems.push({
         number: number.padStart(2, '0'),
         title: title.trim(),
+        titleEs,
         slug,
         dirName,
         category: categoryName,

@@ -25,7 +25,7 @@ const base = import.meta.env.BASE_URL;
   <header class="site-header">
     <nav class="catalog-nav" aria-label="Problem collections">
       <a href={base}>~/leetcode75 $</a>
-      <a href={`${base}?view=more`}>Vamos por más</a>
+      <a href={`${base}?view=more`} data-en="More problems" data-es="Vamos por más">More problems</a>
     </nav>
     <div class="header-actions">
       <div class="lang-toggle">
@@ -48,24 +48,36 @@ const base = import.meta.env.BASE_URL;
 
   <script is:inline>
     (function() {
-      var lang = localStorage.getItem('lang') || 'en';
+      var lang = 'en';
+      try {
+        lang = localStorage.getItem('lang') === 'es' ? 'es' : 'en';
+      } catch (e) {}
       applyLang(lang);
 
       document.querySelectorAll('[data-set-lang]').forEach(function(btn) {
         btn.addEventListener('click', function() {
           var newLang = btn.getAttribute('data-set-lang');
-          localStorage.setItem('lang', newLang);
+          try { localStorage.setItem('lang', newLang); } catch (e) {}
           applyLang(newLang);
         });
       });
 
       function applyLang(lang) {
+        document.documentElement.lang = lang;
         document.querySelectorAll('[data-lang]').forEach(function(el) {
           el.style.display = el.getAttribute('data-lang') === lang ? '' : 'none';
         });
         document.querySelectorAll('[data-set-lang]').forEach(function(btn) {
           btn.classList.toggle('active', btn.getAttribute('data-set-lang') === lang);
+          btn.setAttribute('aria-pressed', String(btn.getAttribute('data-set-lang') === lang));
         });
+        document.querySelectorAll('[data-en][data-es]').forEach(function(el) {
+          el.textContent = el.getAttribute('data-' + lang);
+        });
+        document.querySelectorAll('[data-placeholder-en][data-placeholder-es]').forEach(function(el) {
+          el.setAttribute('placeholder', el.getAttribute('data-placeholder-' + lang));
+        });
+        document.dispatchEvent(new Event('languagechange'));
       }
     })();
   </script>

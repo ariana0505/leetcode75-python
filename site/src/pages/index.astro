@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getCategories, getAllProblems } from '../data/problems';
+import { getCategories, getAllProblems, categoryLabel } from '../data/problems';
 
 const categories = getCategories();
 const allProblems = getAllProblems();
@@ -16,23 +16,23 @@ const emptyBlocks = 20 - filledBlocks;
 <Base title="LeetCode 75 — Python Solutions" scrollable>
   <div class="index-container">
     <h1>~/leetcode75</h1>
-    <p class="progress" data-solved={solved} data-total={total}>Python Solutions — {solved} / {total} completed</p>
+    <p class="progress" data-solved={solved} data-total={total} data-en={`Python Solutions — ${solved} / ${total} completed`} data-es={`Soluciones en Python — ${solved} / ${total} completados`}>Python Solutions — {solved} / {total} completed</p>
 
     <div class="search">
-      <label for="problem-search">Search problems</label>
-      <input id="problem-search" type="search" placeholder="Name or number" autocomplete="off" />
+      <label for="problem-search" data-en="Search problems" data-es="Buscar problemas">Search problems</label>
+      <input id="problem-search" type="search" placeholder="Name or number" data-placeholder-en="Name or number" data-placeholder-es="Nombre o número" autocomplete="off" />
     </div>
-    <p class="search-empty" hidden role="status">No problems found.</p>
+    <p class="search-empty" hidden role="status" data-en="No problems found." data-es="No se encontraron problemas.">No problems found.</p>
 
     {categories.map(category => (
       <section class="category" data-extra={category.name === 'Vamos por más' ? 'true' : 'false'} hidden={category.name === 'Vamos por más'}>
-        <h2>{category.name}</h2>
+        <h2 data-en={categoryLabel(category.name, 'en')} data-es={categoryLabel(category.name, 'es')}>{categoryLabel(category.name, 'en')}</h2>
         <ul>
           {category.problems.map(problem => (
-            <li data-title={problem.title.toLowerCase()} data-number={problem.number}>
+            <li data-title={`${problem.title} ${problem.titleEs}`.toLowerCase()} data-number={problem.number}>
               <span class="prompt">&gt;</span>
               <span class="problem-number">{problem.number}</span>
-              <a href={`${base}/${problem.slug}/`}>{problem.title}</a>
+              <a href={`${base}/${problem.slug}/`} data-en={problem.title} data-es={problem.titleEs}>{problem.title}</a>
               {!problem.solutionCode && <span class="wip"> (wip)</span>}
             </li>
           ))}
@@ -75,7 +75,13 @@ const emptyBlocks = 20 - filledBlocks;
   updateList();
   if (showMore && progress && progressBar) {
     const solved = Number(progress.dataset.solved) + Number(progressBar.dataset.extraSolved);
-    progress.textContent = `Python Solutions — ${solved} / … completed`;
+    function setProgress(total: string) {
+      if (!progress) return;
+      progress.dataset.en = `Python Solutions — ${solved} / ${total} completed`;
+      progress.dataset.es = `Soluciones en Python — ${solved} / ${total} completados`;
+      progress.textContent = document.documentElement.lang === 'es' ? progress.dataset.es : progress.dataset.en;
+    }
+    setProgress('…');
     progressBar.textContent = `${solved} / …`;
 
     const query = new URLSearchParams({ query: '{ allQuestionsCount { difficulty count } }' });
@@ -88,11 +94,15 @@ const emptyBlocks = 20 - filledBlocks;
         const total = data.data?.allQuestionsCount?.find((item: { difficulty: string }) => item.difficulty === 'All')?.count;
         if (!Number.isInteger(total) || total <= 0) throw new Error('Invalid LeetCode total');
         const filled = Math.min(20, Math.round((solved / total) * 20));
-        progress.textContent = `Python Solutions — ${solved} / ${total} completed`;
+        setProgress(String(total));
         progressBar.textContent = `${'█'.repeat(filled)}${'░'.repeat(20 - filled)} ${solved}/${total}`;
       })
       .catch(() => {
-        progress.textContent = `Python Solutions — ${solved} / total unavailable`;
+        if (progress) {
+          progress.dataset.en = `Python Solutions — ${solved} / total unavailable`;
+          progress.dataset.es = `Soluciones en Python — ${solved} / total no disponible`;
+          progress.textContent = document.documentElement.lang === 'es' ? progress.dataset.es : progress.dataset.en;
+        }
         progressBar.textContent = `${solved} / ?`;
       });
   }
