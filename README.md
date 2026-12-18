@@ -2,6 +2,8 @@
 
 A personal, bilingual (English/Spanish) collection of Python 3 solutions to a curated set of 75 coding problems. The problem numbers are this repository's own order, not LeetCode problem IDs.
 
+Study reference: [NeetCode's Blind 75 video playlist](https://www.youtube.com/playlist?list=PLot-Xpze53ldVwtstag2TL4HQhAnC8ATf) and its [problem spreadsheet](https://docs.google.com/spreadsheets/d/1A2PaQKcdwO_lwxz9bAnxXnIQayCouZP6d-ENrBz_NXc/edit).
+
 **Solution files:** 75/75 numbered problems have a Python file. This count tracks files, not verified correctness; some solutions still need fixes for edge cases.
 
 **Website:** [ariana0505.github.io/leetcode75-python](https://ariana0505.github.io/leetcode75-python). The site builds its problem catalog from the linked rows below and reads each directory's `statement.md` and Python file.
